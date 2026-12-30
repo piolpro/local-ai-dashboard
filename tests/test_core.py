@@ -13,5 +13,15 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("q4", html)
         self.assertNotIn("<script", html)
 
+    def test_missing_gpu_report(self):
+        import tempfile
+        from local_ai_dashboard.cli import main
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp, "index.html")
+            with self.assertRaises(SystemExit) as exc:
+                main(["build", "--gpu", str(Path(tmp, "missing.json")), "--output", str(out)])
+            self.assertEqual(exc.exception.code, 2)
+            self.assertFalse(out.exists())
+
 if __name__ == "__main__":
     unittest.main()
