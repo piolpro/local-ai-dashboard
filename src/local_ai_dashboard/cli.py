@@ -13,7 +13,10 @@ def main(argv=None):
     build.add_argument("--title", default="Local AI dashboard")
     build.add_argument("--output", required=True)
     args = parser.parse_args(argv)
-    gpu = load_json_files([args.gpu])[0] if args.gpu else None
+    gpu_files = load_json_files([args.gpu]) if args.gpu else []
+    if args.gpu and not gpu_files:
+        parser.error('GPU report not found: {}'.format(args.gpu))
+    gpu = gpu_files[0] if gpu_files else None
     html = render_dashboard(args.title, load_json_files(args.benchmarks), gpu, load_json_files(args.servers))
     open(args.output, "w", encoding="utf-8").write(html)
     print(args.output)
